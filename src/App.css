@@ -1,0 +1,11 @@
+/* =========================================
+   AROGYA VANA — APP LEVEL STYLES
+========================================= */
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Keep the application free from Vite starter
+   layout constraints and demo component styles. */

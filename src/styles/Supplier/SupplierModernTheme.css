@@ -1,0 +1,76 @@
+/* ==================================================
+   AROGYA VANA — SUPPLIER SUBPAGE POLISH LAYER
+   Non-conflicting tokens for subpage tables, cards & inputs
+================================================== */
+
+.supplier-main-content section,
+.supplier-main-content .supplier-product-card,
+.supplier-main-content .supplier-order-card,
+.supplier-main-content .supplier-offer-card,
+.supplier-main-content .supplier-review-card,
+.supplier-main-content .supplier-ticket-card,
+.supplier-main-content .supplier-area-card {
+  border-radius: 18px;
+}
+
+.supplier-main-content h1,
+.supplier-main-content h2,
+.supplier-main-content h3 {
+  font-family: 'Manrope', sans-serif;
+}
+
+.supplier-main-content table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.supplier-main-content table th {
+  background: #f1f5ef;
+  color: #4a5d53;
+  font-family: 'Manrope', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 13px 14px;
+}
+
+.supplier-main-content table th:first-child {
+  border-top-left-radius: 12px;
+  border-bottom-left-radius: 12px;
+}
+
+.supplier-main-content table th:last-child {
+  border-top-right-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.supplier-main-content table td {
+  padding: 14px;
+  font-size: 13px;
+  color: #16241d;
+  border-bottom: 1px solid #edf1ed;
+}
+
+.supplier-main-content table tbody tr:hover td {
+  background: #fafcf9;
+}
+
+.supplier-main-content input:not([type='checkbox']):not([type='radio']):not([type='file']),
+.supplier-main-content select,
+.supplier-main-content textarea {
+  border-radius: 11px;
+  border-color: #cbd8c9;
+  font-size: 13.5px;
+}
+
+.supplier-main-content input:focus,
+.supplier-main-content select:focus,
+.supplier-main-content textarea:focus {
+  border-color: #4f8a45;
+  box-shadow: 0 0 0 3px rgba(79, 138, 69, 0.12);
+}
+
+@media (max-width: 640px) {
+  .supplier-main-content section {
+    border-radius: 14px;
+  }
+}

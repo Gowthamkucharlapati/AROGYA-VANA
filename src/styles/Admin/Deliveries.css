@@ -1,0 +1,219 @@
+/* =========================================
+   AROGYA VANA
+   DELIVERIES PAGE FILTERS
+========================================= */
+
+.delivery-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 20px;
+  width: 100%;
+}
+
+/* Search field */
+
+.delivery-filters .search-input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Dropdown wrapper */
+
+.delivery-filter-dropdown {
+  position: relative;
+  width: 210px;
+  flex-shrink: 0;
+  z-index: 30;
+}
+
+/* Dropdown button */
+
+.delivery-filter-trigger {
+  width: 100%;
+  min-height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  padding: 10px 13px;
+
+  border: 1px solid #dce5dc;
+  border-radius: 9px;
+
+  background: #ffffff;
+  color: #26332d;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+
+  text-align: left;
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.delivery-filter-trigger:hover,
+.delivery-filter-trigger.open {
+  border-color: #174c3c;
+  box-shadow: 0 0 0 3px rgba(23, 76, 60, 0.09);
+}
+
+.delivery-filter-trigger:focus-visible {
+  outline: 2px solid #4f8a45;
+  outline-offset: 2px;
+}
+
+/* Dropdown arrow */
+
+.delivery-filter-arrow {
+  flex-shrink: 0;
+  color: #174c3c;
+  font-size: 10px;
+
+  transition: transform 0.2s ease;
+}
+
+.delivery-filter-arrow.rotated {
+  transform: rotate(180deg);
+}
+
+/* Dropdown menu */
+
+.delivery-filter-menu {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 5px;
+
+  background: #ffffff;
+
+  border: 1px solid #e1e8e1;
+  border-radius: 11px;
+
+  box-shadow: 0 10px 28px rgba(25, 45, 32, 0.14);
+
+  animation: deliveryDropdownIn 0.16s ease-out;
+
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+/* Individual options */
+
+.delivery-filter-option {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  padding: 10px 11px;
+
+  border: none;
+  border-radius: 7px;
+
+  background: transparent;
+  color: #26332d;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+
+  text-align: left;
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.delivery-filter-option:hover {
+  background: #edf4ed;
+  color: #174c3c;
+}
+
+.delivery-filter-option.selected {
+  background: #174c3c;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.delivery-filter-option:focus-visible {
+  outline: 2px solid #4f8a45;
+  outline-offset: -2px;
+}
+
+/* Selected check mark */
+
+.delivery-filter-check {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Dropdown animation */
+
+@keyframes deliveryDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+  .delivery-filters {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .delivery-filters .search-input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .delivery-filter-dropdown {
+    width: 100%;
+  }
+
+  .delivery-filter-trigger {
+    min-height: 44px;
+  }
+
+  .delivery-filter-menu {
+    max-height: 250px;
+  }
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .delivery-filter-trigger,
+  .delivery-filter-arrow,
+  .delivery-filter-option {
+    transition: none;
+  }
+
+  .delivery-filter-menu {
+    animation: none;
+  }
+}

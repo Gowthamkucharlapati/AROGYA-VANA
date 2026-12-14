@@ -1,0 +1,222 @@
+/* =========================================
+   AROGYA VANA — AUTH REGISTER
+========================================= */
+
+.register-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 32px 16px;
+  background: radial-gradient(circle at top left, #e9f2e6 0%, #f6f8f5 48%, #edf4ea 100%);
+  font-family: 'Inter', sans-serif;
+}
+
+.register-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 34px;
+  background: #ffffff;
+  border: 1px solid var(--av-border, #e5ece3);
+  border-radius: 24px;
+  box-shadow: 0 20px 50px rgba(16, 59, 46, 0.1);
+}
+
+.register-brand {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.register-logo {
+  font-size: 34px;
+  margin-bottom: 8px;
+}
+
+.register-brand h1 {
+  margin: 0;
+  color: #174c3c;
+  font-family: 'Manrope', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.register-brand p {
+  margin: 6px 0 0;
+  color: #5c6f64;
+  font-size: 12.5px;
+}
+
+.register-heading {
+  margin-bottom: 20px;
+}
+
+.register-heading h2 {
+  margin: 0 0 6px;
+  color: #16241d;
+  font-family: 'Manrope', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.register-heading p {
+  margin: 0;
+  color: #5c6f64;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.register-tabs {
+  display: flex;
+  gap: 5px;
+  padding: 5px;
+  margin-bottom: 22px;
+  background: #f1f5ef;
+  border-radius: 13px;
+}
+
+.register-tabs button {
+  flex: 1;
+  padding: 11px 8px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #4a5d53;
+  font-family: 'Manrope', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.register-tabs button.active {
+  background: #174c3c;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(23, 76, 60, 0.18);
+}
+
+.register-field {
+  margin-bottom: 16px;
+}
+
+.register-field label {
+  display: block;
+  margin-bottom: 7px;
+  color: #26332d;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.register-field input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid #dce5da;
+  border-radius: 12px;
+  outline: none;
+  background: #ffffff;
+  color: #16241d;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.register-field input:focus {
+  border-color: #4f8a45;
+  box-shadow: 0 0 0 3px rgba(79, 138, 69, 0.14);
+}
+
+.register-phone-input {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  border: 1.5px solid #dce5da;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.register-phone-input:focus-within {
+  border-color: #4f8a45;
+  box-shadow: 0 0 0 3px rgba(79, 138, 69, 0.14);
+}
+
+.register-phone-input span {
+  padding: 0 13px;
+  border-right: 1px solid #e4ebe6;
+  color: #174c3c;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.register-phone-input input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  box-shadow: none;
+}
+
+.register-submit {
+  width: 100%;
+  height: 48px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 12px;
+  background: #174c3c;
+  color: #ffffff;
+  font-family: 'Manrope', sans-serif;
+  font-size: 14.5px;
+  font-weight: 800;
+  box-shadow: 0 8px 18px rgba(23, 76, 60, 0.22);
+}
+
+.register-submit:hover:not(:disabled) {
+  background: #103b2e;
+}
+
+.register-error,
+.register-message {
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.register-error {
+  background: #fce8e6;
+  color: #a12622;
+}
+
+.register-message {
+  background: #e5f3e8;
+  color: #246b3b;
+}
+
+.register-resend {
+  display: block;
+  margin: 14px auto 0;
+  border: none;
+  background: transparent;
+  color: #174c3c;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.register-footer {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #e5ece3;
+  text-align: center;
+  color: #5c6f64;
+  font-size: 13px;
+}
+
+.register-footer a {
+  margin-left: 4px;
+  color: #174c3c;
+  font-weight: 800;
+}
+
+@media (max-width: 480px) {
+  .register-card {
+    padding: 26px 20px;
+  }
+}

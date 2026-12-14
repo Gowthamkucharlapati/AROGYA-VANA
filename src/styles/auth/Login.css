@@ -1,0 +1,218 @@
+.av-login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #f1f6f1;
+  font-family: 'Inter', sans-serif;
+}
+
+.av-login-card {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  padding: 38px;
+  border-radius: 18px;
+  border: 1px solid #e2eae2;
+  box-shadow: 0 15px 45px rgba(23, 76, 60, 0.09);
+}
+
+.av-login-brand {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.av-login-logo {
+  font-size: 38px;
+  margin-bottom: 8px;
+}
+
+.av-login-brand h1 {
+  color: #174c3c;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+.av-login-brand p {
+  color: #66756d;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.av-login-heading {
+  margin-bottom: 22px;
+}
+
+.av-login-heading h2 {
+  color: #183e31;
+  font-size: 23px;
+  margin: 0 0 7px;
+}
+
+.av-login-heading p {
+  color: #68766f;
+  font-size: 14px;
+  margin: 0;
+}
+
+.av-login-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 5px;
+  background: #edf3ee;
+  border-radius: 10px;
+  margin-bottom: 24px;
+}
+
+.av-login-tabs button {
+  border: none;
+  padding: 12px 8px;
+  border-radius: 7px;
+  background: transparent;
+  color: #52635a;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.av-login-tabs button.active {
+  background: #174c3c;
+  color: #ffffff;
+}
+
+.av-login-card label {
+  display: block;
+  color: #344c40;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 17px 0 8px;
+}
+
+.av-login-input,
+.av-phone-input {
+  width: 100%;
+  height: 49px;
+  border: 1px solid #d9e3db;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #243d31;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.av-login-input {
+  padding: 0 14px;
+}
+
+.av-phone-input {
+  display: flex;
+  align-items: center;
+  padding: 0 13px;
+}
+
+.av-phone-input span {
+  color: #174c3c;
+  font-weight: 700;
+  padding-right: 12px;
+  border-right: 1px solid #dce5de;
+}
+
+.av-phone-input input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 0 12px;
+  color: #243d31;
+  font-size: 14px;
+}
+
+.av-login-input:focus,
+.av-phone-input:focus-within {
+  border-color: #438b58;
+  box-shadow: 0 0 0 3px rgba(67, 139, 88, 0.1);
+}
+
+.av-login-submit {
+  width: 100%;
+  height: 49px;
+  border: none;
+  border-radius: 9px;
+  background: #174c3c;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 25px;
+}
+
+.av-login-submit:hover {
+  background: #103a2e;
+}
+
+.av-login-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.av-login-error,
+.av-login-success {
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 15px;
+}
+
+.av-login-error {
+  color: #a32626;
+  background: #fff0f0;
+  border: 1px solid #f2d0d0;
+}
+
+.av-login-success {
+  color: #17613b;
+  background: #edf8f0;
+  border: 1px solid #d2ead8;
+}
+
+.av-login-back {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #174c3c;
+  padding: 14px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.av-login-footer {
+  border-top: 1px solid #edf0ed;
+  margin-top: 28px;
+  padding-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #66756d;
+}
+
+.av-login-footer a {
+  color: #174c3c;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 480px) {
+  .av-login-page {
+    padding: 15px;
+  }
+
+  .av-login-card {
+    padding: 26px 20px;
+  }
+}

@@ -1,0 +1,138 @@
+/* =========================================
+   SETTINGS — CUSTOM DELIVERY DROPDOWN
+========================================= */
+
+.settings-custom-dropdown {
+  position: relative;
+  width: 100%;
+  margin-top: 8px;
+  z-index: 30;
+}
+
+.settings-dropdown-trigger {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #dce5dc;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #26332d;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.settings-dropdown-trigger:hover,
+.settings-dropdown-trigger.open {
+  border-color: #174c3c;
+  box-shadow: 0 0 0 3px rgba(23, 76, 60, 0.09);
+}
+
+.settings-dropdown-trigger:focus-visible,
+.settings-dropdown-option:focus-visible {
+  outline: 2px solid #4f8a45;
+  outline-offset: 2px;
+}
+
+.settings-dropdown-arrow {
+  flex-shrink: 0;
+  color: #174c3c;
+  font-size: 10px;
+  transition: transform 0.2s ease;
+}
+
+.settings-dropdown-arrow.rotated {
+  transform: rotate(180deg);
+}
+
+.settings-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5px;
+  background: #ffffff;
+  border: 1px solid #e1e8e1;
+  border-radius: 11px;
+  box-shadow: 0 10px 28px rgba(25, 45, 32, 0.14);
+  animation: settingsDropdownIn 0.16s ease-out;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.settings-dropdown-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 11px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #26332d;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.settings-dropdown-option:hover {
+  background: #edf4ed;
+  color: #174c3c;
+}
+
+.settings-dropdown-option.selected {
+  background: #174c3c;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.settings-dropdown-check {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@keyframes settingsDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .settings-dropdown-trigger {
+    min-height: 44px;
+  }
+
+  .settings-dropdown-menu {
+    max-height: 220px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-dropdown-trigger,
+  .settings-dropdown-arrow,
+  .settings-dropdown-option {
+    transition: none;
+  }
+
+  .settings-dropdown-menu {
+    animation: none;
+  }
+}

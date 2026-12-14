@@ -1,0 +1,138 @@
+/* =========================================
+   REPORTS — CUSTOM PERIOD DROPDOWN
+========================================= */
+
+.reports-period-dropdown {
+  position: relative;
+  width: 205px;
+  flex-shrink: 0;
+  z-index: 30;
+}
+
+.reports-period-trigger {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #dce5dc;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #26332d;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.reports-period-trigger:hover,
+.reports-period-trigger.open {
+  border-color: #174c3c;
+  box-shadow: 0 0 0 3px rgba(23, 76, 60, 0.09);
+}
+
+.reports-period-trigger:focus-visible,
+.reports-period-option:focus-visible {
+  outline: 2px solid #4f8a45;
+  outline-offset: 2px;
+}
+
+.reports-period-arrow {
+  flex-shrink: 0;
+  color: #174c3c;
+  font-size: 10px;
+  transition: transform 0.2s ease;
+}
+
+.reports-period-arrow.rotated {
+  transform: rotate(180deg);
+}
+
+.reports-period-menu {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5px;
+  background: #ffffff;
+  border: 1px solid #e1e8e1;
+  border-radius: 11px;
+  box-shadow: 0 10px 28px rgba(25, 45, 32, 0.14);
+  animation: reportsDropdownIn 0.16s ease-out;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.reports-period-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 11px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #26332d;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.reports-period-option:hover {
+  background: #edf4ed;
+  color: #174c3c;
+}
+
+.reports-period-option.selected {
+  background: #174c3c;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.reports-period-check {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@keyframes reportsDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .reports-period-dropdown {
+    width: 100%;
+  }
+
+  .reports-period-trigger {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reports-period-trigger,
+  .reports-period-arrow,
+  .reports-period-option {
+    transition: none;
+  }
+
+  .reports-period-menu {
+    animation: none;
+  }
+}
