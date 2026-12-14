@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../../services/supabaseClient'
-import '../../styles/Auth/Register.css'
+import '../../styles/auth/Register.css'
 
 export default function Register() {
   const navigate = useNavigate()

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import { supabase } from '../../services/supabaseClient'
-import '../../styles/Auth/Login.css'
+import '../../styles/auth/Login.css'
 
 function Login() {
   const navigate = useNavigate()
