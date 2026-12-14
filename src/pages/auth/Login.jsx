@@ -8,7 +8,7 @@ import {
   getAuthorizedDestination,
   resolveAuthenticatedAccount,
 } from '../../utils/authSession'
-import '../../styles/Auth/Login.css'
+import '../../styles/auth/Login.css'
 
 const ROLE_DASHBOARDS = {
   customer: '/customer',

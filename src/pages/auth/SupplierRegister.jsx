@@ -8,7 +8,7 @@ import {
   formatAuthError,
   resolveAuthenticatedAccount,
 } from '../../utils/authSession'
-import '../../styles/Auth/SupplierRegister.css'
+import '../../styles/auth/SupplierRegister.css'
 
 const BUSINESS_TYPE_OPTIONS = [
   'Farmer',

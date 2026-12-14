@@ -7,7 +7,7 @@ import {
   formatAuthError,
   resolveAuthenticatedAccount,
 } from '../../utils/authSession'
-import '../../styles/Auth/Register.css'
+import '../../styles/auth/Register.css'
 
 export default function Register() {
   const navigate = useNavigate()
