@@ -37,6 +37,7 @@ function Suppliers() {
   const [refreshKey, setRefreshKey] = useState(0)
 
   const [updatingId, setUpdatingId] = useState(null)
+  const [confirmAction, setConfirmAction] = useState(null)
   const [rejectingId, setRejectingId] = useState(null)
   const [rejectionReason, setRejectionReason] = useState('')
   const [actionMessage, setActionMessage] = useState('')
@@ -156,6 +157,7 @@ function Suppliers() {
         throw new Error(error.message || 'Unable to update supplier status.')
       }
 
+      setConfirmAction(null)
       setRejectingId(null)
       setRejectionReason('')
       showFeedback(
@@ -362,7 +364,15 @@ function Suppliers() {
                         type="button"
                         className="approve-button"
                         disabled={isBusy}
-                        onClick={() => updateSupplierStatus(supplier, 'approved')}
+                        onClick={() => {
+                          setRejectingId(null)
+                          setConfirmAction({
+                            supplierId: supplier.id,
+                            targetStatus: 'approved',
+                            label: 'Approve Supplier Application',
+                            description: `Approve "${supplier.business_name}" and grant Supplier Dashboard access?`,
+                          })
+                        }}
                       >
                         {isBusy ? 'Updating...' : 'Approve'}
                       </button>
@@ -372,6 +382,7 @@ function Suppliers() {
                         className="reject-button"
                         disabled={isBusy}
                         onClick={() => {
+                          setConfirmAction(null)
                           setRejectingId(isRejecting ? null : supplier.id)
                           setRejectionReason(supplier.rejection_reason || '')
                         }}
@@ -386,7 +397,15 @@ function Suppliers() {
                       type="button"
                       className="suspend-button"
                       disabled={isBusy}
-                      onClick={() => updateSupplierStatus(supplier, 'suspended')}
+                      onClick={() => {
+                        setRejectingId(null)
+                        setConfirmAction({
+                          supplierId: supplier.id,
+                          targetStatus: 'suspended',
+                          label: 'Suspend Supplier Account',
+                          description: `Suspend "${supplier.business_name}"? Their store will be deactivated and blocked from dashboard access.`,
+                        })
+                      }}
                     >
                       {isBusy ? 'Updating...' : 'Suspend'}
                     </button>
@@ -397,7 +416,20 @@ function Suppliers() {
                       type="button"
                       className="approve-button"
                       disabled={isBusy}
-                      onClick={() => updateSupplierStatus(supplier, 'approved')}
+                      onClick={() => {
+                        setRejectingId(null)
+                        setConfirmAction({
+                          supplierId: supplier.id,
+                          targetStatus: 'approved',
+                          label:
+                            statusValue === 'rejected'
+                              ? 'Approve Rejected Application'
+                              : 'Reactivate Supplier Account',
+                          description: `${
+                            statusValue === 'rejected' ? 'Approve' : 'Reactivate'
+                          } "${supplier.business_name}" and enable their store?`,
+                        })
+                      }}
                     >
                       {isBusy
                         ? 'Updating...'
@@ -407,6 +439,37 @@ function Suppliers() {
                     </button>
                   )}
                 </div>
+
+                {confirmAction?.supplierId === supplier.id && (
+                  <div className="supplier-details" role="alertdialog" aria-label={confirmAction.label}>
+                    <h4>{confirmAction.label}</h4>
+                    <p>{confirmAction.description}</p>
+                    <div className="supplier-actions" style={{ marginTop: '10px', flexDirection: 'row', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className={
+                          confirmAction.targetStatus === 'suspended'
+                            ? 'suspend-button'
+                            : 'approve-button'
+                        }
+                        disabled={isBusy}
+                        onClick={() =>
+                          updateSupplierStatus(supplier, confirmAction.targetStatus)
+                        }
+                      >
+                        {isBusy ? 'Updating...' : 'Confirm'}
+                      </button>
+                      <button
+                        type="button"
+                        className="view-button"
+                        disabled={isBusy}
+                        onClick={() => setConfirmAction(null)}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {isRejecting && (
                   <div className="supplier-details">

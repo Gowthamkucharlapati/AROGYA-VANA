@@ -28,8 +28,20 @@
 }
 
 .register-logo {
-  font-size: 34px;
-  margin-bottom: 8px;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.register-logo img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #e5ece3;
+  padding: 4px;
+  box-shadow: 0 4px 14px rgba(23, 76, 60, 0.1);
 }
 
 .register-brand h1 {

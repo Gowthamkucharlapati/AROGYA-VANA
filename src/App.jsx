@@ -1,6 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from './services/supabaseClient'
+import {
+  clearUserBrowserState,
+  resolveAuthenticatedAccount,
+} from './utils/authSession'
 import './App.css'
 
 // Lazy-loaded layouts and authentication pages
@@ -10,14 +14,7 @@ const CustomerLayout = lazy(() => import('./layouts/Customer/CustomerLayout'))
 
 const Login = lazy(() => import('./pages/auth/Login'))
 const Register = lazy(() => import('./pages/auth/Register'))
-
-// Customer pages that require login
-const CUSTOMER_PROTECTED_PATHS = [
-  '/customer/checkout',
-  '/customer/orders',
-  '/customer/profile',
-  '/customer/support',
-]
+const SupplierRegister = lazy(() => import('./pages/auth/SupplierRegister'))
 
 // Loading screen
 function LoadingScreen() {
@@ -28,10 +25,11 @@ function LoadingScreen() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#f0f5f0',
+        background: '#f6f8f5',
         color: '#174C3C',
+        fontFamily: 'Manrope, Inter, sans-serif',
         fontSize: '15px',
-        fontWeight: '600',
+        fontWeight: '700',
       }}
     >
       Loading AROGYA VANA...
@@ -39,14 +37,7 @@ function LoadingScreen() {
   )
 }
 
-// Check whether a customer route requires authentication
-function isProtectedCustomerPath(pathname) {
-  return CUSTOMER_PROTECTED_PATHS.some(
-    (path) => pathname === path || pathname.startsWith(`${path}/`)
-  )
-}
-
-// Protected dashboard and customer pages
+// Protected dashboard and customer routes
 function ProtectedAccess({ allowedRole, children }) {
   const navigate = useNavigate()
   const location = useLocation()
@@ -71,75 +62,46 @@ function ProtectedAccess({ allowedRole, children }) {
           if (active) {
             navigate('/login', {
               replace: true,
-              state: { from: location.pathname },
+              state: {
+                from: `${location.pathname}${location.search || ''}`,
+                requiredRole: allowedRole,
+              },
             })
           }
           return
         }
 
-        const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('role, status')
-          .eq('id', user.id)
-          .maybeSingle()
+        const account = await resolveAuthenticatedAccount(user)
 
-        if (profileError || !profile) {
+        if (!account.ok) {
           await supabase.auth.signOut()
+          clearUserBrowserState()
 
-          if (active) {
-            navigate('/login', { replace: true })
-          }
-          return
-        }
-
-        if (profile.status !== 'active') {
-          await supabase.auth.signOut()
-
-          if (active) {
-            navigate('/login', { replace: true })
-          }
-          return
-        }
-
-        if (profile.role !== allowedRole) {
           if (active) {
             navigate('/login', {
               replace: true,
               state: {
-                from: location.pathname,
-                currentRole: profile.role,
                 requiredRole: allowedRole,
-                message: `You are currently signed in as ${profile.role}. Sign in with a ${allowedRole} account to open this page, or return to your ${profile.role} dashboard.`
-              }
+                message: account.message,
+              },
             })
           }
           return
         }
 
-        // Additional supplier approval check
-        if (allowedRole === 'supplier') {
-          const { data: supplier, error: supplierError } = await supabase
-            .from('suppliers')
-            .select('status, is_active')
-            .eq('user_id', user.id)
-            .maybeSingle()
-
-          if (
-            supplierError ||
-            !supplier ||
-            supplier.status !== 'approved' ||
-            supplier.is_active !== true
-          ) {
-            if (active) {
-              navigate('/login', {
-                replace: true,
-                state: {
-                  message: 'Your supplier account is not approved or active.',
-                },
-              })
-            }
-            return
+        if (account.role !== allowedRole) {
+          if (active) {
+            navigate('/login', {
+              replace: true,
+              state: {
+                from: `${location.pathname}${location.search || ''}`,
+                currentRole: account.role,
+                requiredRole: allowedRole,
+                message: `You are currently signed in as ${account.role}. Sign in with a ${allowedRole} account to open this page, or return to your ${account.role} dashboard.`,
+              },
+            })
           }
+          return
         }
 
         if (active) {
@@ -149,7 +111,14 @@ function ProtectedAccess({ allowedRole, children }) {
         console.error('Access verification error:', error)
 
         if (active) {
-          navigate('/login', { replace: true })
+          navigate('/login', {
+            replace: true,
+            state: {
+              from: `${location.pathname}${location.search || ''}`,
+              requiredRole: allowedRole,
+              message: 'Unable to verify your session. Please sign in again.',
+            },
+          })
         }
       } finally {
         if (active) {
@@ -160,10 +129,21 @@ function ProtectedAccess({ allowedRole, children }) {
 
     checkAccess()
 
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT' && active) {
+        setAuthorized(false)
+        clearUserBrowserState()
+        navigate('/login', { replace: true })
+      }
+    })
+
     return () => {
       active = false
+      subscription.unsubscribe()
     }
-  }, [allowedRole, location.pathname, navigate])
+  }, [allowedRole, location.pathname, location.search, navigate])
 
   if (checking) {
     return <LoadingScreen />
@@ -176,24 +156,7 @@ function ProtectedAccess({ allowedRole, children }) {
   return children
 }
 
-// Redirect users according to their database role
-function getDashboardPath(role) {
-  switch (role) {
-    case 'admin':
-      return '/admin'
-
-    case 'supplier':
-      return '/supplier'
-
-    case 'customer':
-      return '/customer'
-
-    default:
-      return '/login'
-  }
-}
-
-// Handles the homepage/root route
+// Handles the main website entry point (/) and unknown routes
 function RoleRedirect() {
   const navigate = useNavigate()
 
@@ -204,34 +167,37 @@ function RoleRedirect() {
       try {
         const {
           data: { user },
+          error: userError,
         } = await supabase.auth.getUser()
 
-        if (!user) {
-          if (active) navigate('/customer', { replace: true })
-          return
-        }
-
-        const { data: profile, error } = await supabase
-          .from('profiles')
-          .select('role, status')
-          .eq('id', user.id)
-          .maybeSingle()
-
-        if (error || !profile || profile.status !== 'active') {
+        if (userError || !user) {
           if (active) navigate('/login', { replace: true })
           return
         }
 
+        const account = await resolveAuthenticatedAccount(user)
+
+        if (!account.ok) {
+          await supabase.auth.signOut()
+          clearUserBrowserState()
+
+          if (active) {
+            navigate('/login', {
+              replace: true,
+              state: { message: account.message },
+            })
+          }
+          return
+        }
+
         if (active) {
-          navigate(getDashboardPath(profile.role), {
-            replace: true,
-          })
+          navigate(account.destination, { replace: true })
         }
       } catch (error) {
         console.error('Role redirect error:', error)
 
         if (active) {
-          navigate('/customer', { replace: true })
+          navigate('/login', { replace: true })
         }
       }
     }
@@ -251,11 +217,13 @@ function App() {
 
   let currentPage
 
-  // Authentication pages
+  // Central authentication pages
   if (pathname === '/login') {
     currentPage = <Login />
   } else if (pathname === '/register') {
     currentPage = <Register />
+  } else if (pathname === '/supplier-register') {
+    currentPage = <SupplierRegister />
   }
 
   // Supplier dashboard
@@ -282,29 +250,19 @@ function App() {
     )
   }
 
-  // Customer website
+  // Protected customer marketplace
   else if (
     pathname === '/customer' ||
     pathname.startsWith('/customer/')
   ) {
-    if (isProtectedCustomerPath(pathname)) {
-      currentPage = (
-        <ProtectedAccess allowedRole="customer">
-          <CustomerLayout />
-        </ProtectedAccess>
-      )
-    } else {
-      // Public browsing without login
-      currentPage = <CustomerLayout />
-    }
+    currentPage = (
+      <ProtectedAccess allowedRole="customer">
+        <CustomerLayout />
+      </ProtectedAccess>
+    )
   }
 
-  // Root route
-  else if (pathname === '/') {
-    currentPage = <RoleRedirect />
-  }
-
-  // Unknown route
+  // Main website URL & unknown routes route via central RoleRedirect -> /login or authorized portal
   else {
     currentPage = <RoleRedirect />
   }

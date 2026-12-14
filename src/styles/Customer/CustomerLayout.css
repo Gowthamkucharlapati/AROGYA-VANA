@@ -904,3 +904,130 @@
     display: none;
   }
 }
+
+/* ACCOUNT DROPDOWN & ONE-CLICK LOGOUT */
+
+.customer-account-menu-wrap {
+  position: relative;
+}
+
+.customer-account-trigger {
+  border: 1px solid var(--av-border, #e5ece3);
+  background: #ffffff;
+  font-family: inherit;
+}
+
+.customer-account-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 240px;
+  padding: 8px;
+  background: #ffffff;
+  border: 1px solid var(--av-border, #e5ece3);
+  border-radius: 16px;
+  box-shadow: 0 16px 38px rgba(16, 59, 46, 0.16);
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.customer-account-dropdown-head {
+  padding: 10px 12px 11px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--av-border, #e5ece3);
+}
+
+.customer-account-dropdown-head strong {
+  display: block;
+  color: #16241d;
+  font-family: 'Manrope', sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.customer-account-dropdown-head small {
+  display: block;
+  margin-top: 2px;
+  color: #5d6f64;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.customer-account-dropdown-link {
+  display: flex;
+  align-items: center;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: #26332d;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.customer-account-dropdown-link:hover {
+  background: #f1f5ef;
+  color: #174c3c;
+}
+
+.customer-account-logout-btn {
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid #f5c2c2;
+  border-radius: 10px;
+  background: #fff0ef;
+  color: #a12622;
+  font-family: 'Manrope', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.customer-account-logout-btn:hover:not(:disabled) {
+  background: #fde2e0;
+}
+
+.customer-nav-logout-btn {
+  display: none;
+}
+
+.customer-footer-logout-btn {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #a12622;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.customer-footer-logout-btn:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+@media (max-width: 960px) {
+  .customer-nav-logout-btn {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 10px 12px;
+    margin-top: 4px;
+    border: 1px solid #f5c2c2;
+    border-radius: 10px;
+    background: #fff0ef;
+    color: #a12622;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    text-align: left;
+    cursor: pointer;
+  }
+}

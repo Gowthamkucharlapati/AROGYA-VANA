@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../../services/supabaseClient'
+import { performLogout } from '../../utils/authSession'
 
 import logo from '../../assets/arogya-vana-logo.jpeg'
 import '../../styles/Admin/AdminLayout.css'
@@ -712,11 +713,7 @@ function AdminLayout() {
     if (signingOut) return
     setSigningOut(true)
     setProfileOpen(false)
-    try {
-      await supabase.auth.signOut()
-    } finally {
-      navigate('/login', { replace: true })
-    }
+    await performLogout(navigate)
   }
 
   const adminDisplayName =

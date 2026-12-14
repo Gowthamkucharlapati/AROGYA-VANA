@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../../services/supabaseClient'
+import { performLogout } from '../../utils/authSession'
 import '../../styles/Customer/Profile.css'
 
 const emptyAddress = {
@@ -37,6 +38,7 @@ function mapDbAddress(row) {
 }
 
 function Profile() {
+  const navigate = useNavigate()
   const [currentUser, setCurrentUser] = useState(null)
   const [profile, setProfile] = useState({
     fullName: '',
@@ -56,6 +58,7 @@ function Profile() {
   const [savingProfile, setSavingProfile] = useState(false)
   const [savingAddress, setSavingAddress] = useState(false)
   const [processingAddressId, setProcessingAddressId] = useState(null)
+  const [signingOut, setSigningOut] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
@@ -494,6 +497,12 @@ function Profile() {
     }
   }
 
+  const handleLogout = async () => {
+    if (signingOut) return
+    setSigningOut(true)
+    await performLogout(navigate)
+  }
+
   const cancelAddressForm = () => {
     if (savingAddress) return
     setShowAddressForm(false)
@@ -631,6 +640,16 @@ function Profile() {
             <span>♡</span>
             Customer Support
           </Link>
+
+          <button
+            type="button"
+            className="profile-logout-button"
+            onClick={handleLogout}
+            disabled={signingOut}
+          >
+            <span>⎋</span>
+            {signingOut ? 'Logging out...' : 'Logout'}
+          </button>
         </aside>
 
         <main className="profile-details-panel">

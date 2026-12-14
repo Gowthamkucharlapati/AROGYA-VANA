@@ -1,17 +1,32 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
+import logo from '../../assets/arogya-vana-logo.jpeg'
 import { supabase } from '../../services/supabaseClient'
-import '../../styles/auth/Login.css'
+import {
+  clearUserBrowserState,
+  formatAuthError,
+  getAuthorizedDestination,
+  resolveAuthenticatedAccount,
+} from '../../utils/authSession'
+import '../../styles/Auth/Login.css'
+
+const ROLE_DASHBOARDS = {
+  customer: '/customer',
+  supplier: '/supplier',
+  admin: '/admin',
+}
 
 function Login() {
   const navigate = useNavigate()
   const location = useLocation()
 
   const requiredRole = location.state?.requiredRole || ''
+  const currentRole = location.state?.currentRole || ''
   const routeMessage = location.state?.message || ''
+  const requestedFrom = location.state?.from || ''
 
   const [method, setMethod] = useState(
-    requiredRole === 'admin' || requiredRole === 'supplier' ? 'email' : 'phone'
+    requiredRole === 'phone' ? 'phone' : 'email'
   )
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
@@ -23,57 +38,61 @@ function Login() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
-  const redirectUser = async user => {
-    const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('role, status')
-      .eq('id', user.id)
-      .maybeSingle()
+  useEffect(() => {
+    if (routeMessage) return
 
-    if (profileError) throw profileError
+    let active = true
 
-    if (!profile) {
-      throw new Error('Your account profile was not found.')
-    }
+    const redirectExistingSession = async () => {
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser()
 
-    if (profile.status !== 'active') {
-      await supabase.auth.signOut()
-      throw new Error('Your account is inactive. Please contact support.')
-    }
+        if (!user || !active) return
 
-    if (profile.role === 'supplier') {
-      const { data: supplier, error: supplierError } = await supabase
-        .from('suppliers')
-        .select('id, status, is_active')
-        .eq('user_id', user.id)
-        .maybeSingle()
+        const account = await resolveAuthenticatedAccount(user)
+        if (!active) return
 
-      if (supplierError) throw supplierError
-
-      if (!supplier || supplier.status !== 'approved' || !supplier.is_active) {
-        await supabase.auth.signOut()
-        throw new Error('Your supplier account is not approved or active.')
+        if (account.ok) {
+          navigate(getAuthorizedDestination(account, requestedFrom), {
+            replace: true,
+          })
+        } else {
+          await supabase.auth.signOut()
+          clearUserBrowserState()
+          setError(account.message)
+        }
+      } catch {
+        // Ignore silent check errors and let user sign in normally
       }
-
-      navigate('/supplier', { replace: true })
-      return
     }
 
-    if (profile.role === 'admin') {
-      navigate('/admin', { replace: true })
-      return
+    redirectExistingSession()
+
+    return () => {
+      active = false
+    }
+  }, [navigate, requestedFrom, routeMessage])
+
+  const completeAuthentication = async (user) => {
+    const account = await resolveAuthenticatedAccount(user)
+
+    if (!account.ok) {
+      await supabase.auth.signOut()
+      clearUserBrowserState()
+      throw new Error(account.message)
     }
 
-    if (profile.role === 'customer') {
-      navigate('/customer', { replace: true })
-      return
-    }
-
-    throw new Error('Your account role is not recognized.')
+    navigate(getAuthorizedDestination(account, requestedFrom), {
+      replace: true,
+    })
   }
 
-  const sendOTP = async event => {
+  const sendOTP = async (event) => {
     event.preventDefault()
+    if (loading) return
+
     setError('')
     setMessage('')
 
@@ -87,95 +106,151 @@ function Login() {
     setLoading(true)
 
     try {
-      const { error } = await supabase.auth.signInWithOtp({
-        phone: `+91${cleanedPhone}`
+      const { error: otpError } = await supabase.auth.signInWithOtp({
+        phone: `+91${cleanedPhone}`,
+        options: {
+          shouldCreateUser: false,
+        },
       })
 
-      if (error) throw error
+      if (otpError) throw otpError
 
       setOtpSent(true)
       setMessage('OTP sent. Please check your mobile phone.')
     } catch (err) {
-      setError(err.message)
+      setError(
+        formatAuthError(
+          err,
+          'Unable to send OTP right now. Please try again or sign in with Email & Password.'
+        )
+      )
     } finally {
       setLoading(false)
     }
   }
 
-  const verifyOTP = async event => {
+  const verifyOTP = async (event) => {
     event.preventDefault()
+    if (loading) return
+
     setError('')
     setMessage('')
 
-    if (!/^\d{6}$/.test(otp)) {
-      setError('Enter the valid 6-digit OTP.')
+    const cleanedOtp = otp.replace(/\D/g, '')
+    if (!/^\d{6}$/.test(cleanedOtp)) {
+      setError('Enter a valid 6-digit OTP.')
       return
     }
 
     setLoading(true)
 
     try {
-      const { data, error } = await supabase.auth.verifyOtp({
+      const { data, error: verifyError } = await supabase.auth.verifyOtp({
         phone: `+91${phone.replace(/\D/g, '')}`,
-        token: otp,
-        type: 'sms'
+        token: cleanedOtp,
+        type: 'sms',
       })
 
-      if (error) throw error
+      if (verifyError) throw verifyError
+      if (!data?.user) {
+        throw new Error('Verification could not be completed. Please try again.')
+      }
 
-      await redirectUser(data.user)
+      await completeAuthentication(data.user)
     } catch (err) {
-      setError(err.message)
+      setError(formatAuthError(err, 'Invalid or expired OTP. Please try again.'))
     } finally {
       setLoading(false)
     }
   }
 
-  const loginWithEmail = async event => {
+  const loginWithEmail = async (event) => {
     event.preventDefault()
+    if (loading) return
+
     setError('')
     setMessage('')
 
-    if (!email.trim() || !password) {
-      setError('Enter your email and password.')
+    const trimmedEmail = email.trim()
+
+    if (!trimmedEmail || !password) {
+      setError('Enter your email address and password.')
+      return
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setError('Please enter a valid email address.')
       return
     }
 
     setLoading(true)
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password
-      })
+      const { data, error: signInError } =
+        await supabase.auth.signInWithPassword({
+          email: trimmedEmail,
+          password,
+        })
 
-      if (error) throw error
+      if (signInError) throw signInError
+      if (!data?.user) {
+        throw new Error('Authentication could not be completed. Please try again.')
+      }
 
-      await redirectUser(data.user)
+      await completeAuthentication(data.user)
     } catch (err) {
-      setError(err.message)
+      setError(
+        formatAuthError(
+          err,
+          'Unable to sign in right now. Please check your credentials and try again.'
+        )
+      )
     } finally {
       setLoading(false)
     }
   }
+
+  const currentDashboardPath = ROLE_DASHBOARDS[currentRole] || ''
 
   return (
     <div className="av-login-page">
       <div className="av-login-card">
         <div className="av-login-brand">
-          <div className="av-login-logo">🌿</div>
+          <div className="av-login-logo">
+            <img src={logo} alt="AROGYA VANA" />
+          </div>
           <h1>AROGYA VANA</h1>
           <p>Fresh from Farms. Healthy for Communities.</p>
         </div>
 
         <div className="av-login-heading">
           <h2>Welcome Back</h2>
-          <p>Sign in to continue to your account.</p>
+          <p>
+            Sign in with your Customer, Supplier, or Administrator account.
+          </p>
         </div>
 
-        <div className="av-login-tabs">
+        <div className="av-login-tabs" role="tablist" aria-label="Sign in method">
           <button
             type="button"
+            role="tab"
+            aria-selected={method === 'email'}
+            className={method === 'email' ? 'active' : ''}
+            onClick={() => {
+              setMethod('email')
+              setOtpSent(false)
+              setOtp('')
+              setError('')
+              setMessage('')
+            }}
+          >
+            Email &amp; Password
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={method === 'phone'}
             className={method === 'phone' ? 'active' : ''}
             onClick={() => {
               setMethod('phone')
@@ -185,40 +260,89 @@ function Login() {
           >
             Mobile OTP
           </button>
-
-          <button
-            type="button"
-            className={method === 'email' ? 'active' : ''}
-            onClick={() => {
-              setMethod('email')
-              setError('')
-              setMessage('')
-            }}
-          >
-            Email &amp; Password
-          </button>
         </div>
 
         {routeMessage && !error && (
-          <div className="av-login-success">{routeMessage}</div>
+          <div className="av-login-notice" role="status">
+            <p>{routeMessage}</p>
+            {currentDashboardPath && (
+              <Link to={currentDashboardPath} className="av-login-return-link">
+                Return to {currentRole} interface →
+              </Link>
+            )}
+          </div>
         )}
 
-        {error && <div className="av-login-error">{error}</div>}
+        {error && (
+          <div className="av-login-error" role="alert">
+            {error}
+          </div>
+        )}
 
-        {message && <div className="av-login-success">{message}</div>}
+        {message && (
+          <div className="av-login-success" role="status">
+            {message}
+          </div>
+        )}
+
+        {method === 'email' && (
+          <form onSubmit={loginWithEmail} noValidate>
+            <label htmlFor="av-login-email">Email Address</label>
+
+            <input
+              id="av-login-email"
+              className="av-login-input"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter your email address"
+              disabled={loading}
+              required
+            />
+
+            <label htmlFor="av-login-password">Password</label>
+
+            <input
+              id="av-login-password"
+              className="av-login-input"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              disabled={loading}
+              required
+            />
+
+            <button
+              type="submit"
+              className="av-login-submit"
+              disabled={loading}
+            >
+              {loading ? 'Signing in...' : 'Sign In'}
+            </button>
+          </form>
+        )}
 
         {method === 'phone' && !otpSent && (
-          <form onSubmit={sendOTP}>
-            <label>Mobile Number</label>
+          <form onSubmit={sendOTP} noValidate>
+            <label htmlFor="av-login-phone">Mobile Number</label>
 
             <div className="av-phone-input">
               <span>+91</span>
               <input
+                id="av-login-phone"
                 type="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
                 value={phone}
-                onChange={e => setPhone(e.target.value)}
+                onChange={(e) =>
+                  setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))
+                }
                 placeholder="Enter 10-digit mobile number"
-                maxLength="10"
+                maxLength={10}
+                disabled={loading}
                 required
               />
             </div>
@@ -234,17 +358,22 @@ function Login() {
         )}
 
         {method === 'phone' && otpSent && (
-          <form onSubmit={verifyOTP}>
-            <label>Enter OTP</label>
+          <form onSubmit={verifyOTP} noValidate>
+            <label htmlFor="av-login-otp">Enter 6-Digit OTP</label>
 
             <input
+              id="av-login-otp"
               className="av-login-input"
               type="text"
               value={otp}
-              onChange={e => setOtp(e.target.value)}
+              onChange={(e) =>
+                setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))
+              }
               placeholder="6-digit OTP"
-              maxLength="6"
+              maxLength={6}
               inputMode="numeric"
+              autoComplete="one-time-code"
+              disabled={loading}
               required
             />
 
@@ -253,12 +382,13 @@ function Login() {
               className="av-login-submit"
               disabled={loading}
             >
-              {loading ? 'Verifying...' : 'Verify & Login'}
+              {loading ? 'Verifying...' : 'Verify & Sign In'}
             </button>
 
             <button
               type="button"
               className="av-login-back"
+              disabled={loading}
               onClick={() => {
                 setOtpSent(false)
                 setOtp('')
@@ -271,43 +401,17 @@ function Login() {
           </form>
         )}
 
-        {method === 'email' && (
-          <form onSubmit={loginWithEmail}>
-            <label>Email Address</label>
-
-            <input
-              className="av-login-input"
-              type="email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              placeholder="Enter your email"
-              required
-            />
-
-            <label>Password</label>
-
-            <input
-              className="av-login-input"
-              type="password"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              required
-            />
-
-            <button
-              type="submit"
-              className="av-login-submit"
-              disabled={loading}
-            >
-              {loading ? 'Signing in...' : 'Login'}
-            </button>
-          </form>
-        )}
-
         <div className="av-login-footer">
-          <span>New to AROGYA VANA?</span>
-          <Link to="/register">Create an Account</Link>
+          <div className="av-login-footer-row">
+            <span>New Customer to AROGYA VANA?</span>
+            <Link to="/register">Create a New Account</Link>
+          </div>
+          <div className="av-login-supplier-cta">
+            <span>Want to sell your farm or organic produce?</span>
+            <Link to="/supplier-register" className="av-supplier-link">
+              Become a Supplier →
+            </Link>
+          </div>
         </div>
       </div>
     </div>

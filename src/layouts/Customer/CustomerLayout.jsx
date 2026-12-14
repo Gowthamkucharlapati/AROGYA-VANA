@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../../services/supabaseClient'
+import { performLogout } from '../../utils/authSession'
 
 // Brand asset
 import logo from '../../assets/arogya-vana-logo.jpeg'
@@ -88,8 +89,11 @@ function CustomerLayout() {
 
   // HEADER & SEARCH STATE
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
   const [headerSearch, setHeaderSearch] = useState(urlSearchValue)
   const [prevUrlSearch, setPrevUrlSearch] = useState(urlSearchValue)
+  const accountMenuRef = useRef(null)
 
   if (urlSearchValue !== prevUrlSearch) {
     setPrevUrlSearch(urlSearchValue)
@@ -151,10 +155,39 @@ function CustomerLayout() {
     }
   }, [])
 
+  useEffect(() => {
+    const handlePointerDown = event => {
+      if (
+        accountMenuRef.current &&
+        !accountMenuRef.current.contains(event.target)
+      ) {
+        setAccountMenuOpen(false)
+      }
+    }
+
+    const handleKeyDown = event => {
+      if (event.key === 'Escape') {
+        setAccountMenuOpen(false)
+        setMobileMenuOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [])
+
   const handleSessionSignOut = async () => {
-    await supabase.auth.signOut()
+    if (signingOut) return
+    setSigningOut(true)
+    setAccountMenuOpen(false)
+    setMobileMenuOpen(false)
     setSessionProfile(null)
-    navigate('/login')
+    await performLogout(navigate)
   }
 
   useEffect(() => {
@@ -426,16 +459,99 @@ function CustomerLayout() {
               <span className="customer-action-label">Wishlist</span>
             </Link>
 
-            <Link
-              to="/customer/profile"
-              className={`customer-header-action ${isActive('/customer/profile') ? 'active' : ''}`}
-              aria-label="My account"
-            >
-              <span className="customer-action-icon">
-                <IconUser size={18} />
-              </span>
-              <span className="customer-action-label">Account</span>
-            </Link>
+            <div className="customer-account-menu-wrap" ref={accountMenuRef}>
+              <button
+                type="button"
+                className={`customer-header-action customer-account-trigger ${
+                  accountMenuOpen || isActive('/customer/profile') ? 'active' : ''
+                }`}
+                aria-label="Account menu"
+                aria-expanded={accountMenuOpen}
+                aria-haspopup="menu"
+                onClick={() => setAccountMenuOpen(previous => !previous)}
+              >
+                <span className="customer-action-icon">
+                  <IconUser size={18} />
+                </span>
+                <span className="customer-action-label">
+                  {sessionProfile?.label
+                    ? sessionProfile.label.split(' ')[0]
+                    : 'Account'}
+                </span>
+                <IconChevronDown size={14} />
+              </button>
+
+              {accountMenuOpen && (
+                <div
+                  className="customer-account-dropdown"
+                  role="menu"
+                  aria-label="Customer account options"
+                >
+                  <div className="customer-account-dropdown-head">
+                    <strong>{sessionProfile?.label || 'Customer Account'}</strong>
+                    <small>AROGYA VANA Customer</small>
+                  </div>
+
+                  <Link
+                    to="/customer/profile"
+                    role="menuitem"
+                    className="customer-account-dropdown-link"
+                    onClick={() => {
+                      setAccountMenuOpen(false)
+                      closeMobileMenu()
+                    }}
+                  >
+                    My Profile &amp; Addresses
+                  </Link>
+
+                  <Link
+                    to="/customer/orders"
+                    role="menuitem"
+                    className="customer-account-dropdown-link"
+                    onClick={() => {
+                      setAccountMenuOpen(false)
+                      closeMobileMenu()
+                    }}
+                  >
+                    My Orders
+                  </Link>
+
+                  <Link
+                    to="/customer/wishlist"
+                    role="menuitem"
+                    className="customer-account-dropdown-link"
+                    onClick={() => {
+                      setAccountMenuOpen(false)
+                      closeMobileMenu()
+                    }}
+                  >
+                    Saved Wishlist
+                  </Link>
+
+                  <Link
+                    to="/customer/support"
+                    role="menuitem"
+                    className="customer-account-dropdown-link"
+                    onClick={() => {
+                      setAccountMenuOpen(false)
+                      closeMobileMenu()
+                    }}
+                  >
+                    Customer Support
+                  </Link>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="customer-account-logout-btn"
+                    onClick={handleSessionSignOut}
+                    disabled={signingOut}
+                  >
+                    {signingOut ? 'Logging out...' : 'Logout'}
+                  </button>
+                </div>
+              )}
+            </div>
 
             <Link
               to="/customer/cart"
@@ -525,6 +641,15 @@ function CustomerLayout() {
             >
               Support
             </Link>
+
+            <button
+              type="button"
+              className="customer-nav-logout-btn"
+              onClick={handleSessionSignOut}
+              disabled={signingOut}
+            >
+              {signingOut ? 'Logging out...' : 'Logout'}
+            </button>
           </div>
         </nav>
       </header>
@@ -595,7 +720,14 @@ function CustomerLayout() {
               <Link to="/customer/profile">Profile & Addresses</Link>
               <Link to="/customer/cart">Shopping Cart</Link>
               <Link to="/customer/support">Customer Support</Link>
-              <Link to="/login">Sign In / Switch Account</Link>
+              <button
+                type="button"
+                className="customer-footer-logout-btn"
+                onClick={handleSessionSignOut}
+                disabled={signingOut}
+              >
+                {signingOut ? 'Logging out...' : 'Logout'}
+              </button>
             </div>
           </div>
         </div>

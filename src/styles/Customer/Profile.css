@@ -384,3 +384,15 @@
     flex-direction: column;
   }
 }
+
+.profile-sidebar button.profile-logout-button {
+  margin-top: 6px;
+  border: 1px solid #f5c2c2;
+  background: #fff0ef;
+  color: #a12622;
+}
+
+.profile-sidebar button.profile-logout-button:hover:not(:disabled) {
+  background: #fde2e0;
+  color: #8c1d19;
+}

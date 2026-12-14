@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../../services/supabaseClient'
+import { performLogout } from '../../utils/authSession'
 
 import logo from '../../assets/arogya-vana-logo.jpeg'
 
@@ -316,11 +317,7 @@ function SupplierLayout() {
     if (signingOut) return
     setSigningOut(true)
     setProfileOpen(false)
-    try {
-      await supabase.auth.signOut()
-    } finally {
-      navigate('/login', { replace: true })
-    }
+    await performLogout(navigate)
   }
 
   const displayName =
